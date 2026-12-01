@@ -4,7 +4,7 @@ const file = process.argv[2] || 'jobs/samples/dgbn-faceless-v1.json';
 const job = JSON.parse(fs.readFileSync(file, 'utf8'));
 const fail = message => { throw new Error('DGBN faceless validation failed: ' + message); };
 
-const LABELS = ['AI-GENERATED ILLUSTRATION', 'ILLUSTRATIVE FOOTAGE', 'EDITORIAL IMAGE', 'ILLUSTRATIVE IMAGE', 'FILE FOOTAGE', 'ARCHIVE', 'GRAPHIC'];
+const LABELS = ['AI-GENERATED ILLUSTRATION', 'ILLUSTRATIVE FOOTAGE', 'EDITORIAL IMAGE', 'ILLUSTRATIVE IMAGE', 'FILE IMAGE', 'FILE FOOTAGE', 'ARCHIVE', 'GRAPHIC'];
 const AI_LABEL = 'AI-GENERATED ILLUSTRATION';
 // Drafts are only accepted when the local Studio explicitly allows them. CI never sets this.
 // Studio shorts and long videos may carry unresolved rights (recorded in the sources text); website-format and CI jobs may not.
