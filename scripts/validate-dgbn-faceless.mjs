@@ -51,7 +51,8 @@ if (job.bulletin) {
   for (const visual of job.visuals) {
     if (!Number.isFinite(visual.startRatio) || !Number.isFinite(visual.endRatio)
       || visual.endRatio <= visual.startRatio
-      || !stories.some(s => s.storyId === visual.storyId && visual.startRatio >= s.start && visual.endRatio <= s.end))
+      || !(stories.some(s => s.storyId === visual.storyId && visual.startRatio >= s.start && visual.endRatio <= s.end)
+        || (String(visual.assetId || '').endsWith('-open') && visual.startRatio >= 0 && visual.endRatio <= stories[0].start + 1e-6)))
       fail('visual timing must stay within its own story');
   }
 }
