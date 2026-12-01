@@ -40,7 +40,7 @@ for (const visual of job.visuals) {
 }
 if (job.bulletin) {
   const {stories, outroStart} = job.bulletin;
-  if (job.aspectRatio !== '16:9' || !Array.isArray(stories) || !stories.length
+  if (!['16:9', '9:16'].includes(job.aspectRatio) || !Array.isArray(stories) || !stories.length
     || !Number.isFinite(outroStart) || outroStart >= 1) fail('invalid bulletin timeline');
   let end = 0;
   for (const story of stories) {
