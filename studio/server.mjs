@@ -1,3 +1,4 @@
+import {startWorker} from './lib/worker.mjs';
 import {importScript,checkedScript} from './lib/handoff.mjs';
 // DGBN / DSN Video Studio - Phase 1. Local, standalone, separate from the newsroom.
 // Run: npm run studio   (binds to 127.0.0.1 only)
@@ -623,6 +624,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, REMOTE ? '0.0.0.0' : '127.0.0.1', () => {
+  startWorker();
   console.log(`Video Studio running at http://127.0.0.1:${PORT}`);
   if (REMOTE) {
     console.log('Phone access is ON. On the same Wi-Fi, open one of these on your phone (first time only):');

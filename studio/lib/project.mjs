@@ -75,7 +75,7 @@ export async function listProjects() {
   return out.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
 }
 
-export async function createProject({title, brand, programme, edition, storyType, format, sourceText = '', sourceUrl = '', headline = '', candidates = []}) {
+export function newDraft({title, brand, programme, edition, storyType, format, sourceText = '', sourceUrl = '', headline = '', candidates = []}) {
   const project = {
     ...(brand === 'DSN' || programme === 'podcast' ? {narratorId:'carabau'} : {}),
     ...(programme === 'podcast' ? {programme} : {}),
@@ -86,8 +86,10 @@ export async function createProject({title, brand, programme, edition, storyType
     headline: String(headline || '').slice(0, 200), script: '', sourceText, sourceUrl, candidates,
     productionMode: 'FACELESS', orientation: 'PORTRAIT', presenter: null, scenes: [], audio: null, createdAt: new Date().toISOString(),
   };
-  return saveProject(project);
+  return project;
 }
+
+export async function createProject(options){return saveProject(newDraft(options));}
 
 const round3 = n => Math.round(n * 1000) / 1000;
 const wordCount = text => String(text || '').trim().split(/\s+/).filter(Boolean).length;

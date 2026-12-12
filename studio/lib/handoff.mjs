@@ -1,4 +1,5 @@
-import {HttpError,createProject,saveProject,splitScenes} from './project.mjs';
+import crypto from 'node:crypto';
+import {HttpError,newDraft,loadProject,saveProject,splitScenes} from './project.mjs';
 
 export function checkedScript(text){
   if(typeof text !== 'string' || text.length > 200000)
@@ -7,14 +8,23 @@ export function checkedScript(text){
 }
 
 // A handoff creates an unapproved draft. Never copy credentials, paths or approval flags.
-export async function importScript(pack){
+export async function importScript(pack, retrySafe=false){
   if(pack?.schema!=='diajem.studio.v1' || !['DGBN','DSN'].includes(pack.brand)
     || ![pack.storyId,pack.scriptId].every(id=>typeof id==='string' && /^[a-zA-Z0-9_.:-]{1,256}$/.test(id))
     || !checkedScript(pack.script).trim() || typeof pack.title!=='string')
     throw new HttpError(400,'Choose a Diajem newsroom script package.');
   const scenes=splitScenes(pack.script);
-  const p=await createProject({title:pack.title,brand:pack.brand,storyType:pack.brand==='DSN'?'football':'present'});
+  const p=newDraft({format:['BULLETIN','LONG_FORM'].includes(pack.route)?'long':'short',title:pack.title,brand:pack.brand,storyType:pack.brand==='DSN'?'football':'present'});
   p.newsroom={storyId:pack.storyId,scriptId:pack.scriptId,brand:pack.brand};
+  if(retrySafe){
+    p.id=crypto.createHash('sha256').update(JSON.stringify(p.newsroom)).digest('hex').slice(0,12);
+    try{
+      const saved=await loadProject(p.id);
+      if(JSON.stringify(saved.newsroom)!==JSON.stringify(p.newsroom))throw new Error('Studio ID conflict');
+      return saved;
+    }catch(e){if(e.status!==404 && e.statusCode!==404)throw e}
+  }
+  if(p.format==='long')p.orientation='LANDSCAPE';
   p.script=pack.script;
   p.scenes=scenes;
   return saveProject(p);
