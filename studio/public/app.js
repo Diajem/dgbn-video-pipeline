@@ -108,6 +108,13 @@ function renderMain() {
   const scriptBox = h('textarea', {value: p.script, onchange: fieldSave('script')});
   put(main, 
     h('h2', {}, p.title),
+    p.brand==='DGBN' && p.productionNotes ? h('details',{class:'box'},
+      h('summary',{},'Gemini production notes · review required'),
+      h('p',{},p.productionNotes.headline,' · ',p.productionNotes.run),
+      h('p',{class:'muted'},'Check each suggestion against the current script. Confirm footage rights before use.'),
+      ...[['shots','B-roll in narration order'],['lowerThirds','Lower thirds'],['captions','On-screen text']].map(([key,label])=>
+        p.productionNotes[key].length ? h('div',{},h('b',{},label),h('ol',{},p.productionNotes[key].map(line=>h('li',{},line)))):null)
+    ):null,
     h('div', {class: 'box'},
       h('div', {class: 'row'},
         h('div', {class: 'grow'}, h('label', {}, 'Title'), h('input', {value: p.title, onchange: fieldSave('title')})),

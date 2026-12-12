@@ -25,6 +25,12 @@ export async function importScript(pack, retrySafe=false){
     }catch(e){if(e.status!==404 && e.statusCode!==404)throw e}
   }
   if(p.format==='long')p.orientation='LANDSCAPE';
+  const notes=pack.productionNotes;
+  if(p.brand==='DGBN' && notes && typeof notes==='object'){
+    const lines=(key)=>Array.isArray(notes[key])?notes[key].filter(v=>typeof v==='string').slice(0,20).map(v=>v.slice(0,4000)):[];
+    p.productionNotes={run:String(notes.run_id||'').slice(0,120),headline:String(notes.headline||'').slice(0,500),
+      captions:lines('on_screen_text'),lowerThirds:lines('lower_thirds'),shots:lines('b_roll_suggestions')};
+  }
   p.script=pack.script;
   p.scenes=scenes;
   return saveProject(p);
