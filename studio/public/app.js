@@ -66,6 +66,15 @@ function renderSide() {
   const f = {title: '', brand: 'DGBN', edition: new Date().getHours() < 14 ? 'MORNING' : 'EVENING', storyType: 'present', url: ''};
   put(side, 
     h('h2', {}, 'New video'),
+    h('label', {}, 'Import newsroom script as draft'),
+    h('input',{type:'file',accept:'.json',onchange:async e=>{
+      const file=e.target.files[0]; if(!file)return;
+      try{
+        if(file.size>2000000)throw new Error('Choose a script package under 2 MB');
+        setProject(await api('POST','/api/newsroom/import',JSON.parse(await file.text())));
+      }catch(err){alert(err.message)}
+    }}),
+    h('label',{},h('input',{type:'checkbox', onchange:e=>f.programme=e.target.checked?'podcast':'video'}),' Podcast · Peter / Peet'),
     h('label', {}, 'Title'), h('input', {oninput: e => f.title = e.target.value, placeholder: 'e.g. Kingston flood response'}),
     h('label', {}, 'Brand'), brandSelect(f.brand, v => f.brand = v),
     h('label', {}, 'Edition'), editionSelect(f.edition, v => f.edition = v),
@@ -99,6 +108,13 @@ function renderMain() {
   const scriptBox = h('textarea', {value: p.script, onchange: fieldSave('script')});
   put(main, 
     h('h2', {}, p.title),
+    p.brand==='DGBN' && p.productionNotes ? h('details',{class:'box'},
+      h('summary',{},'Gemini production notes · review required'),
+      h('p',{},p.productionNotes.headline,' · ',p.productionNotes.run),
+      h('p',{class:'muted'},'Check each suggestion against the current script. Confirm footage rights before use.'),
+      ...[['shots','B-roll in narration order'],['lowerThirds','Lower thirds'],['captions','On-screen text']].map(([key,label])=>
+        p.productionNotes[key].length ? h('div',{},h('b',{},label),h('ol',{},p.productionNotes[key].map(line=>h('li',{},line)))):null)
+    ):null,
     h('div', {class: 'box'},
       h('div', {class: 'row'},
         h('div', {class: 'grow'}, h('label', {}, 'Title'), h('input', {value: p.title, onchange: fieldSave('title')})),
