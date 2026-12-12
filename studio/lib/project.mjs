@@ -75,8 +75,10 @@ export async function listProjects() {
   return out.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
 }
 
-export async function createProject({title, brand, edition, storyType, format, sourceText = '', sourceUrl = '', headline = '', candidates = []}) {
+export async function createProject({title, brand, programme, edition, storyType, format, sourceText = '', sourceUrl = '', headline = '', candidates = []}) {
   const project = {
+    ...(brand === 'DSN' || programme === 'podcast' ? {narratorId:'carabau'} : {}),
+    ...(programme === 'podcast' ? {programme} : {}),
     id: newId(), title: String(title || 'Untitled video').slice(0, 140),
     brand: BRANDS.includes(brand) ? brand : 'DGBN', edition: EDITIONS.includes(edition) ? edition : 'MORNING', bookends: true,
     storyType: STORY_TYPES.includes(storyType) ? storyType : 'present',

@@ -1,3 +1,4 @@
+import {importScript,checkedScript} from './lib/handoff.mjs';
 // DGBN / DSN Video Studio - Phase 1. Local, standalone, separate from the newsroom.
 // Run: npm run studio   (binds to 127.0.0.1 only)
 import http from 'node:http';
@@ -117,6 +118,7 @@ async function api(req, res, url, p) {
 
   if (p === '/api/health') return send(res, 200, {ok: true, labels: LABELS, rights: RIGHTS, storyTypes: STORY_TYPES, brands: BRANDS, brandInfo: BRAND_INFO, editions: EDITIONS, formats: FORMATS, productionModes: MODES});
   if (p === '/api/projects' && method === 'GET') return send(res, 200, await listProjects());
+  if (p === '/api/newsroom/import' && method === 'POST') return send(res,200,await importScript(await readJson(req)));
   if (p === '/api/projects' && method === 'POST') return send(res, 200, await createProject(await readJson(req)));
 
   if (p === '/api/import-url' && method === 'POST') {
@@ -162,8 +164,8 @@ async function api(req, res, url, p) {
         if (b.narrationStyle !== (project.narrationStyle || 'natural') && project.audio?.origin === 'pocket-tts') project.audio.status = 'DRAFT';
         project.narrationStyle = b.narrationStyle;
       }
-      if (typeof b.script === 'string' && b.script.slice(0, 20000) !== project.script) {
-        project.script = b.script.slice(0, 20000);
+      if (typeof b.script === 'string' && checkedScript(b.script) !== project.script) {
+        project.script = checkedScript(b.script);
         if (project.audio) project.audio.status = 'DRAFT';
         if (project.presenter) project.presenter.status = 'DRAFT';
       }
@@ -333,7 +335,7 @@ async function api(req, res, url, p) {
             if (fresh.presenter?.file !== presenterFile) throw new Error('The recording changed while transcribing. Run it again.');
             fresh.presenter.transcript = {text: t.text, words: t.words, model: t.model, language, durationSec: t.durationSec, createdAt: new Date().toISOString()};
             if (!fresh.script.trim()) {
-              fresh.script = t.text.slice(0, 20000);
+              fresh.script = checkedScript(t.text);
               fresh.scenes = splitScenes(fresh.script, fresh.scenes);
               fresh.presenter.status = 'DRAFT';
             }
